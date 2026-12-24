@@ -38,7 +38,16 @@ const postToTelegram = async (text: string) => {
     );
     return res.ok;
   } catch (error) {
-    console.error("error", error);
+    // Never log the raw error: Bun's fetch errors carry the request URL, which
+    // contains the bot token, on a `path` property.
+    const token: string | undefined = import.meta.env.TELEGRAM_BOT_TOKEN;
+    const reason = (
+      error instanceof Error ? `${error.name}: ${error.message}` : String(error)
+    ).replace(/\/bot[^/\s]+/g, "/bot[REDACTED]");
+    console.error(
+      "Telegram sendMessage error",
+      token ? reason.replaceAll(token, "[REDACTED]") : reason,
+    );
     return false;
   }
 };
